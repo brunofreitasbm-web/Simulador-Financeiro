@@ -6,9 +6,10 @@
 //   - dia 15: além do operador, push aos gestores (e-mails em GESTORES) que ativaram os lembretes.
 //   - Inscrição que o serviço de push recusa (404/410) é apagada; envio ok grava ultimo_envio_ok.
 //
-// Auth: header x-ops-key igual ao secret SIM_OPS_KEY (mesma chave do sim-sincronizar).
-// Secrets: SIM_OPS_KEY, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT (mailto: ou https:)
-//          (SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY já vêm injetados). Deploy com verify_jwt=false.
+// Auth: header x-ops-key igual à chave do sim-sincronizar (secret SIM_OPS_KEY ou Vault sim_ops_key).
+// Config: VAPID e chave de operação vêm do Vault via RPC sim_lembrete_config (service_role), com fallback nos secrets
+//         VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT e SIM_OPS_KEY da função.
+//         (SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY já vêm injetados). Deploy com verify_jwt=false.
 // Gerar as chaves VAPID uma vez:  npx web-push generate-vapid-keys
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
@@ -42,19 +43,22 @@ const linha = (e: Empresa) => (e.descricao ? `${e.nome} (${e.descricao})` : e.no
 
 Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "use POST" }, 405);
-  const opsKey = Deno.env.get("SIM_OPS_KEY") ?? "";
+  const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  const { data: cfg } = await sb.rpc("sim_lembrete_config");
+  const c = (cfg ?? {}) as Record<string, string>;
+  const opsKey = Deno.env.get("SIM_OPS_KEY") || c.sim_ops_key || "";
   const headerKey = req.headers.get("x-ops-key") ?? "";
   if (!opsKey || !headerKey || !igualSeguro(headerKey, opsKey)) return json({ error: "não autorizado" }, 401);
 
-  const pub = Deno.env.get("VAPID_PUBLIC_KEY"), priv = Deno.env.get("VAPID_PRIVATE_KEY"), subj = Deno.env.get("VAPID_SUBJECT");
-  if (!pub || !priv || !subj) return json({ error: "VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY e VAPID_SUBJECT são obrigatórios" }, 500);
+  const pub = Deno.env.get("VAPID_PUBLIC_KEY") || c.sim_vapid_public, priv = Deno.env.get("VAPID_PRIVATE_KEY") || c.sim_vapid_private,
+    subj = Deno.env.get("VAPID_SUBJECT") || c.sim_vapid_subject;
+  if (!pub || !priv || !subj) return json({ error: "chaves VAPID ausentes (Vault sim_vapid_* ou secrets da função)" }, 500);
   webpush.setVapidDetails(subj, pub, priv);
 
   const body = await req.json().catch(() => ({}));
   const dia = Number(body?.dia);
   if (![8, 12, 15].includes(dia)) return json({ error: "dia deve ser 8, 12 ou 15" }, 400);
 
-  const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   const { comp, rotulo } = mesAnterior();
 
   const [{ data: vinculos, error: e1 }, { data: feitos, error: e2 }] = await Promise.all([

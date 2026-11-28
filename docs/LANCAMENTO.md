@@ -14,7 +14,10 @@ outros). A tela avisa quando o sistema já trouxe valor para o grupo. Remover to
 3. Ele entra em `/login` pelo modo e-mail e senha; só alcança `/lancar` e `/api/lancar/*`. No iPhone, instalar na Tela de Início.
 
 ## Lembrete push (dias 8, 12 e 15, 09:00 Belém)
-- `npx web-push generate-vapid-keys`; `NEXT_PUBLIC_VAPID_PUBLIC_KEY` no Vercel; `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`,
-  `VAPID_SUBJECT` (mailto:) nos secrets da função; `supabase functions deploy sim-lembrete --no-verify-jwt`.
-- Usa o mesmo `sim_ops_key` do Vault e `SIM_OPS_KEY` do sync. Teste: `select sim_cron_lembrete(8);`.
+- Já configurado: chaves VAPID no Vault (`sim_vapid_private`, `sim_vapid_public`, `sim_vapid_subject`), RPC `sim_lembrete_config`
+  (só `service_role`), função `sim-lembrete` publicada (`verify_jwt=false`, autentica por `x-ops-key` = `sim_ops_key`) e
+  `NEXT_PUBLIC_VAPID_PUBLIC_KEY` no Vercel (vale a partir do próximo deploy).
+- Trocar as chaves: gere um par novo (`npx web-push generate-vapid-keys`), atualize os três secrets do Vault e a variável do Vercel;
+  as inscrições antigas deixam de valer e cada aparelho precisa reativar o lembrete.
+- Teste manual: `select sim_cron_lembrete(8);` e veja `net._http_response`.
 - Pendente = operação com operador e nenhum lançamento no mês anterior. Dia 15 avisa também Bruno e Isabel (se ativaram push).
