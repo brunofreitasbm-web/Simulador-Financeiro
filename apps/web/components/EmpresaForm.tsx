@@ -29,6 +29,7 @@ export interface EmpresaDados {
   telefone: string
   site: string
   descricaoAtividade: string
+  descricaoOperacao: string
   consentimento: boolean
 }
 
@@ -36,7 +37,7 @@ export function EmpresaForm({ inicial, onCancel }: { inicial?: EmpresaDados; onC
   const router = useRouter()
   const [d, setD] = useState<EmpresaDados>(inicial ?? {
     razaoSocial: '', cnpj: '', segmento: 'comércio', regime: 'simples', atividadePresumido: 'comercio_industria', uf: '', cidade: '',
-    anoInicio: '', nomeFantasia: '', porte: '', responsavel: '', emailContato: '', telefone: '', site: '', descricaoAtividade: '', consentimento: false,
+    anoInicio: '', nomeFantasia: '', porte: '', responsavel: '', emailContato: '', telefone: '', site: '', descricaoAtividade: '', descricaoOperacao: '', consentimento: false,
   })
   const [erro, setErro] = useState<string | null>(null)
   const [salvando, setSalvando] = useState(false)
@@ -71,7 +72,7 @@ export function EmpresaForm({ inicial, onCancel }: { inicial?: EmpresaDados; onC
       razaoSocial: d.razaoSocial.trim(), cnpj: d.cnpj.replace(/\D/g, '') || null, segmento: d.segmento || null, regime: d.regime,
       atividadePresumido: d.regime === 'presumido' ? d.atividadePresumido : null, uf: d.uf || null, cidade: d.cidade || null,
       anoInicio: d.anoInicio ? Number(d.anoInicio) : null, nomeFantasia: d.nomeFantasia, porte: d.porte, responsavel: d.responsavel,
-      emailContato: d.emailContato, telefone: d.telefone, site: d.site, descricaoAtividade: d.descricaoAtividade,
+      emailContato: d.emailContato, telefone: d.telefone, site: d.site, descricaoAtividade: d.descricaoAtividade, descricaoOperacao: d.descricaoOperacao,
       consentimento: d.consentimento && !inicial?.consentimento ? true : !d.consentimento && inicial?.consentimento ? false : undefined,
     }
     const res = await fetch(d.id ? `/api/empresas/${d.id}` : '/api/empresas', {
@@ -121,6 +122,9 @@ export function EmpresaForm({ inicial, onCancel }: { inicial?: EmpresaDados; onC
         <Field label="Responsável pelas informações"><TextInput className="w-full" value={d.responsavel} onChange={(v) => set('responsavel', v)} /></Field>
         <Field label="E-mail de contato"><TextInput className="w-full" value={d.emailContato} onChange={(v) => set('emailContato', v)} /></Field>
         <Field label="Telefone de contato"><TextInput className="w-full" value={d.telefone} onChange={(v) => set('telefone', v)} /></Field>
+        <Field label="Qual é esta operação" help="Identifica a operação quando o CNPJ abriga várias (ex.: Playground no Parque Shopping). Aparece no dashboard e na tela do operador." wide>
+          <TextInput className="w-full" value={d.descricaoOperacao} onChange={(v) => set('descricaoOperacao', v)} placeholder="Ex.: Playground infantil no Parque Shopping" />
+        </Field>
         <Field label="O que a empresa faz" help="Resumo dos produtos/serviços e do problema que resolve. Aparece no relatório." wide>
           <textarea value={d.descricaoAtividade} onChange={(e) => set('descricaoAtividade', e.target.value)} rows={3}
             className="rounded-md border border-line bg-white px-2 py-1.5 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand" />

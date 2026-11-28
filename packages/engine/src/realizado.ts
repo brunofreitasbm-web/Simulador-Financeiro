@@ -40,6 +40,8 @@ export interface RealizadoMensal {
   campos: Partial<Record<CampoRealizado, ProvenienciaCampo>>
   status: 'vazio' | 'parcial' | 'ok'
   fechado: boolean
+  /** Lançamentos do operador por coluna do realizado (só informativo: o total já está em `valores`). */
+  lancamentos?: Record<string, { total: number; n: number; categorias: Record<string, number> }>
 }
 
 export interface Lacuna {

@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { Badge } from '@/components/ui'
 import { BarraSincronizacao } from '@/components/realizado/BarraSincronizacao'
 import { FontesDados } from '@/components/realizado/FontesDados'
+import { DetalheLancamentos } from '@/components/realizado/DetalheLancamentos'
 import { TabelaRealizado } from '@/components/realizado/TabelaRealizado'
 import { criarCliente } from '@/lib/supabase/server'
 import { listarFontes, listarRealizado, listarSincronizacoes, obterEmpresa } from '@/lib/db/repo'
@@ -99,6 +100,7 @@ export default async function RealizadoPage({
         temFontes={fontes.some((f) => f.ativo)}
       />
       <TabelaRealizado empresaId={id} meses={meses} />
+      <DetalheLancamentos meses={meses} />
       <FontesDados empresaId={id} fontes={fontes} />
     </div>
   )

@@ -8,8 +8,8 @@ import type { ResumoMes } from '@/lib/realizadoResumo'
 import { Badge, Button, Card, TextInput } from './ui'
 
 export interface EmpresaLinha {
-  id: string; razaoSocial: string; cnpj: string | null; regimeTributario: string; cidade: string | null; uf: string | null; nSimulacoes: number
-  nMeses: number; resumo: ResumoMes | null; fontes: string[]; ultima: { status: 'ok' | 'parcial' | 'erro' | 'executando'; em: string } | null
+  id: string; razaoSocial: string; descricaoOperacao: string | null; cnpj: string | null; regimeTributario: string; cidade: string | null; uf: string | null; nSimulacoes: number
+  nMeses: number; resumo: ResumoMes | null; fontes: string[]; lancamentoPendente: { mes: string; atrasado: boolean } | null; ultima: { status: 'ok' | 'parcial' | 'erro' | 'executando'; em: string } | null
 }
 
 const REGIME: Record<string, string> = { simples: 'Simples Nacional', presumido: 'Lucro Presumido', real: 'Lucro Real', mei: 'MEI' }
@@ -20,7 +20,7 @@ export function ListaEmpresas({ empresas }: { empresas: EmpresaLinha[] }) {
   const [importando, setImportando] = useState(false)
   const [msgImport, setMsgImport] = useState<string | null>(null)
   const [criando, setCriando] = useState(empresas.length === 0)
-  const filtradas = empresas.filter((e) => `${e.razaoSocial} ${e.cnpj ?? ''}`.toLowerCase().includes(busca.toLowerCase()))
+  const filtradas = empresas.filter((e) => `${e.razaoSocial} ${e.descricaoOperacao ?? ''} ${e.cnpj ?? ''}`.toLowerCase().includes(busca.toLowerCase()))
 
   async function excluir(e: EmpresaLinha) {
     if (!confirm(`Excluir "${e.razaoSocial}" e todas as ${e.nSimulacoes} simulações? Esta ação apaga os dados em cascata e não pode ser desfeita.`)) return
@@ -59,6 +59,7 @@ export function ListaEmpresas({ empresas }: { empresas: EmpresaLinha[] }) {
             <Card key={e.id} className="flex flex-col gap-3 p-4">
               <div className="min-w-0">
                 <div className="truncate text-base font-semibold">{e.razaoSocial}</div>
+                {e.descricaoOperacao && <div className="text-sm text-ink">{e.descricaoOperacao}</div>}
                 <div className="text-xs text-ink-soft">
                   {e.cnpj ? formatarCnpj(e.cnpj) : 'sem CNPJ'}{e.cidade ? ` · ${e.cidade}${e.uf ? `/${e.uf}` : ''}` : ''}
                 </div>
@@ -66,6 +67,7 @@ export function ListaEmpresas({ empresas }: { empresas: EmpresaLinha[] }) {
               <div className="flex flex-wrap gap-1.5">
                 <Badge tone="info">{REGIME[e.regimeTributario]}</Badge>
                 <Badge tone={e.nMeses ? 'ok' : 'warn'}>{e.nMeses ? `${e.nMeses} mês(es) com dados` : 'sem dados'}</Badge>
+                {e.lancamentoPendente && <Badge tone={e.lancamentoPendente.atrasado ? 'bad' : 'warn'}>{`lançamento de ${rotuloCompetencia(e.lancamentoPendente.mes)} pendente`}</Badge>}
                 {e.fontes.length === 0 && <Badge tone="warn">sem fonte de dados</Badge>}
                 {e.ultima && e.ultima.status !== 'ok' && <Badge tone={e.ultima.status === 'erro' ? 'bad' : 'warn'}>sincronização {e.ultima.status}</Badge>}
               </div>

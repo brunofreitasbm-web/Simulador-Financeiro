@@ -30,6 +30,8 @@ export interface EmpresaInput {
   telefone?: string | null
   site?: string | null
   descricaoAtividade?: string | null
+  /** Qual é esta operação (o CNPJ pode abrigar várias). Aparece no dashboard e na tela do operador. */
+  descricaoOperacao?: string | null
   /** true = registra o consentimento agora; false = remove */
   consentimento?: boolean | null
 }
@@ -39,13 +41,13 @@ export interface EmpresaRow {
   regimeTributario: 'simples' | 'presumido' | 'real' | 'mei'; atividadePresumido: 'comercio_industria' | 'servicos' | null
   uf: string | null; cidade: string | null; anoInicio: number | null
   nomeFantasia: string | null; porte: string | null; responsavel: string | null; emailContato: string | null
-  telefone: string | null; site: string | null; descricaoAtividade: string | null; consentimentoEm: string | null
+  telefone: string | null; site: string | null; descricaoAtividade: string | null; descricaoOperacao: string | null; consentimentoEm: string | null
 }
 const mapEmpresa = (e: Row): EmpresaRow => ({
   id: e.id, razaoSocial: e.razao_social, cnpj: e.cnpj, segmento: e.segmento, regimeTributario: e.regime_tributario,
   atividadePresumido: e.atividade_presumido, uf: e.uf, cidade: e.cidade, anoInicio: e.ano_inicio,
   nomeFantasia: e.nome_fantasia, porte: e.porte, responsavel: e.responsavel, emailContato: e.email_contato,
-  telefone: e.telefone, site: e.site, descricaoAtividade: e.descricao_atividade, consentimentoEm: e.consentimento_em,
+  telefone: e.telefone, site: e.site, descricaoAtividade: e.descricao_atividade, descricaoOperacao: e.descricao_operacao ?? null, consentimentoEm: e.consentimento_em,
 })
 
 function camposExtras(i: Partial<EmpresaInput>): Row {
@@ -57,6 +59,7 @@ function camposExtras(i: Partial<EmpresaInput>): Row {
   if (i.telefone !== undefined) v.telefone = i.telefone || null
   if (i.site !== undefined) v.site = i.site || null
   if (i.descricaoAtividade !== undefined) v.descricao_atividade = i.descricaoAtividade || null
+  if (i.descricaoOperacao !== undefined) v.descricao_operacao = i.descricaoOperacao || null
   if (i.consentimento === true) v.consentimento_em = new Date().toISOString()
   if (i.consentimento === false) v.consentimento_em = null
   return v
@@ -211,7 +214,11 @@ function mapRealizado(row: Row): RealizadoMensal {
     const c = CAMPO_DA_COLUNA[col]
     if (c) campos[c] = { fonte: p.fonte, status: p.status, obs: p.obs ?? null, atualizadoEm: p.atualizado_em ?? null } as ProvenienciaCampo
   }
-  return { competencia: String(row.competencia).slice(0, 7), valores, campos, status: row.status, fechado: !!row.fechado }
+  const lanc = row.detalhes?.lancamentos as RealizadoMensal['lancamentos']
+  return {
+    competencia: String(row.competencia).slice(0, 7), valores, campos, status: row.status, fechado: !!row.fechado,
+    ...(lanc && Object.keys(lanc).length ? { lancamentos: lanc } : {}),
+  }
 }
 
 const mesVazio = (competencia: string): RealizadoMensal => ({ competencia, valores: {}, campos: {}, status: 'vazio', fechado: false })
