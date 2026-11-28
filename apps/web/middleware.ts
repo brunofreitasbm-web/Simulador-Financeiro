@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 
 const EMAILS = ['brunofreitasbm@gmail.com', 'isabella.vgoncalves@gmail.com']
 
-/** Renova a sessão e exige login (e-mail autorizado) em todas as rotas, exceto /login e /auth/*. */
+/** Renova a sessão e exige login (gestor por e-mail ou operador por papel) em todas as rotas, exceto /login, /auth/* e os arquivos do PWA. */
 export async function middleware(req: NextRequest) {
   let res = NextResponse.next({ request: req })
   const supabase = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
@@ -18,9 +18,20 @@ export async function middleware(req: NextRequest) {
   })
   const { data } = await supabase.auth.getUser()
   const email = data.user?.email?.toLowerCase()
-  const ok = !!email && EMAILS.includes(email)
+  const gestor = !!email && EMAILS.includes(email)
+  // operador: papel definido no Supabase Auth (app_metadata, só o admin altera); enxerga apenas a tela de lançamento
+  const operador = !gestor && !!data.user && data.user.app_metadata?.papel === 'operador'
+  const ok = gestor || operador
   const p = req.nextUrl.pathname
-  const publica = p === '/login' || p.startsWith('/auth/') || p === '/robots.txt'
+  const publica =
+    p === '/login' || p.startsWith('/auth/') || p === '/robots.txt' || p === '/manifest.webmanifest' || p === '/sw.js' || p.startsWith('/icons/')
+  if (operador && !publica && p !== '/lancar' && !p.startsWith('/lancar/') && !p.startsWith('/api/lancar/')) {
+    if (p.startsWith('/api/')) return NextResponse.json({ erro: 'sem permissão' }, { status: 403 })
+    const url = req.nextUrl.clone()
+    url.pathname = '/lancar'
+    url.search = ''
+    return NextResponse.redirect(url)
+  }
   if (!ok && !publica) {
     if (p.startsWith('/api/')) return NextResponse.json({ erro: 'não autenticado' }, { status: 401 })
     const url = req.nextUrl.clone()
@@ -30,7 +41,7 @@ export async function middleware(req: NextRequest) {
   }
   if (ok && p === '/login') {
     const url = req.nextUrl.clone()
-    url.pathname = '/empresas'
+    url.pathname = operador ? '/lancar' : '/empresas'
     return NextResponse.redirect(url)
   }
   return res

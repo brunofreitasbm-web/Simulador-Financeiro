@@ -17,12 +17,12 @@ export function CadastroEmpresa({ empresa: e }: { empresa: EmpresaRow }) {
           atividadePresumido: e.atividadePresumido ?? 'comercio_industria', uf: e.uf ?? '', cidade: e.cidade ?? '',
           anoInicio: e.anoInicio ? String(e.anoInicio) : '', nomeFantasia: e.nomeFantasia ?? '', porte: (e.porte ?? '') as never,
           responsavel: e.responsavel ?? '', emailContato: e.emailContato ?? '', telefone: e.telefone ?? '', site: e.site ?? '',
-          descricaoAtividade: e.descricaoAtividade ?? '', consentimento: !!e.consentimentoEm,
+          descricaoAtividade: e.descricaoAtividade ?? '', descricaoOperacao: e.descricaoOperacao ?? '', consentimento: !!e.consentimentoEm,
         }}
       />
     )
   const itens: [string, string | null][] = [
-    ['Nome fantasia', e.nomeFantasia], ['CNPJ', e.cnpj], ['Segmento', e.segmento], ['Porte', e.porte ? PORTE[e.porte] : null],
+    ['Nome fantasia', e.nomeFantasia], ['Operação', e.descricaoOperacao], ['CNPJ', e.cnpj], ['Segmento', e.segmento], ['Porte', e.porte ? PORTE[e.porte] : null],
     ['Local', [e.cidade, e.uf].filter(Boolean).join(' / ') || null], ['Início', e.anoInicio ? String(e.anoInicio) : null],
     ['Responsável', e.responsavel], ['E-mail', e.emailContato], ['Telefone', e.telefone], ['Site', e.site],
   ]

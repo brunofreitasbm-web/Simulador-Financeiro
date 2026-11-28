@@ -64,3 +64,10 @@ export function competenciaAtual(delta = 0): string {
   const idx = d.getUTCFullYear() * 12 + d.getUTCMonth() + delta
   return `${Math.floor(idx / 12)}-${String((idx % 12) + 1).padStart(2, '0')}`
 }
+
+/** Rótulos das categorias de lançamento do operador (espelha a seed de sim_lancamento_categoria). */
+export const ROTULO_CATEGORIA: Record<string, string> = {
+  energia: 'Energia elétrica', agua: 'Água e esgoto', internet: 'Internet e telefone', folha: 'Folha de pagamento',
+  encargos: 'Encargos (FGTS, INSS)', pro_labore: 'Pró-labore', aluguel: 'Aluguel', condominio: 'Condomínio', manutencao: 'Manutenção',
+  marketing: 'Marketing', contador: 'Contador e serviços', impostos: 'Impostos sobre vendas', outros: 'Outros custos fixos',
+}

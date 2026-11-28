@@ -20,10 +20,15 @@ const NEGADO = 'Este e-mail não tem acesso ao simulador.'
 export async function entrarComSenha(_: EstadoLogin, form: FormData): Promise<EstadoLogin> {
   const e = email(form)
   const senha = String(form.get('senha') ?? '')
-  if (!emailAutorizado(e)) return { erro: NEGADO, email: e }
   if (!senha) return { erro: 'Informe a senha.', email: e }
   const sb = await criarCliente()
-  const { error } = await sb.auth.signInWithPassword({ email: e, password: senha })
+  const { data, error } = await sb.auth.signInWithPassword({ email: e, password: senha })
+  // operador (papel no app_metadata) entra por aqui e vai direto para a tela de lançamento
+  if (!error && data.user?.app_metadata?.papel === 'operador') redirect('/lancar')
+  if (!error && !emailAutorizado(e)) {
+    await sb.auth.signOut()
+    return { erro: NEGADO, email: e }
+  }
   if (error)
     return {
       erro: /invalid login/i.test(error.message)

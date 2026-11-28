@@ -25,9 +25,10 @@ export default async function EmpresaLayout({
         empresaId={id}
         razaoSocial={empresa.razaoSocial}
         nomeFantasia={empresa.nomeFantasia}
+        descricaoOperacao={empresa.descricaoOperacao}
         empresas={todasEmpresas.map((e) => ({
           id: e.id,
-          nome: e.nomeFantasia || e.razaoSocial,
+          nome: `${e.nomeFantasia || e.razaoSocial}${e.descricaoOperacao ? ` · ${e.descricaoOperacao}` : ''}`,
         }))}
       />
       <div className="flex-1 min-w-0 px-4 py-5 sm:px-6">

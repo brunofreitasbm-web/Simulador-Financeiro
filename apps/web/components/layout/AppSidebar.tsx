@@ -8,10 +8,11 @@ interface Props {
   empresaId?: string
   razaoSocial?: string
   nomeFantasia?: string | null
+  descricaoOperacao?: string | null
   empresas?: { id: string; nome: string }[]
 }
 
-export function AppSidebar({ empresaId, razaoSocial, nomeFantasia, empresas = [] }: Props) {
+export function AppSidebar({ empresaId, razaoSocial, nomeFantasia, descricaoOperacao, empresas = [] }: Props) {
   const pathname = usePathname()
   const [recolhida, setRecolhida] = useState(false)
 
@@ -117,6 +118,7 @@ export function AppSidebar({ empresaId, razaoSocial, nomeFantasia, empresas = []
           <p className="truncate text-xs font-bold text-ink" title={razaoSocial}>
             {nomeFantasia || razaoSocial || 'Empresa'}
           </p>
+          {descricaoOperacao && <p className="text-[11px] text-ink-soft">{descricaoOperacao}</p>}
 
           {empresas.length > 1 && (
             <div className="mt-2">

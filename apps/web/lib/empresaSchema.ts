@@ -16,5 +16,6 @@ export const EmpresaBody = z.object({
   telefone: z.string().max(40).nullish(),
   site: z.string().max(200).nullish(),
   descricaoAtividade: z.string().max(2000).nullish(),
+  descricaoOperacao: z.string().max(200).nullish(),
   consentimento: z.boolean().nullish(),
 })
