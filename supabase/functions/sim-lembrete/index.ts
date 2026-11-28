@@ -7,8 +7,8 @@
 //   - Inscrição que o serviço de push recusa (404/410) é apagada; envio ok grava ultimo_envio_ok.
 //
 // Auth: header x-ops-key igual à chave do sim-sincronizar (secret SIM_OPS_KEY ou Vault sim_ops_key).
-// Config: VAPID e chave de operação vêm do Vault via RPC sim_lembrete_config (service_role), com fallback nos secrets
-//         VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT e SIM_OPS_KEY da função.
+// Config: VAPID e chave de operação vêm do Vault via RPC sim_lembrete_config (service_role); os secrets VAPID_* /
+//         SIM_OPS_KEY da função servem só de fallback e NÃO têm precedência (já existem para outros fluxos de push).
 //         (SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY já vêm injetados). Deploy com verify_jwt=false.
 // Gerar as chaves VAPID uma vez:  npx web-push generate-vapid-keys
 
@@ -46,12 +46,13 @@ Deno.serve(async (req) => {
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   const { data: cfg } = await sb.rpc("sim_lembrete_config");
   const c = (cfg ?? {}) as Record<string, string>;
-  const opsKey = Deno.env.get("SIM_OPS_KEY") || c.sim_ops_key || "";
+  const opsKey = c.sim_ops_key || Deno.env.get("SIM_OPS_KEY") || "";
   const headerKey = req.headers.get("x-ops-key") ?? "";
   if (!opsKey || !headerKey || !igualSeguro(headerKey, opsKey)) return json({ error: "não autorizado" }, 401);
 
-  const pub = Deno.env.get("VAPID_PUBLIC_KEY") || c.sim_vapid_public, priv = Deno.env.get("VAPID_PRIVATE_KEY") || c.sim_vapid_private,
-    subj = Deno.env.get("VAPID_SUBJECT") || c.sim_vapid_subject;
+  // Vault primeiro: o projeto tem outros usos de push com VAPID_* próprios nos secrets (outro par de chaves, outro subject).
+  const pub = c.sim_vapid_public || Deno.env.get("VAPID_PUBLIC_KEY"), priv = c.sim_vapid_private || Deno.env.get("VAPID_PRIVATE_KEY"),
+    subj = c.sim_vapid_subject || Deno.env.get("VAPID_SUBJECT");
   if (!pub || !priv || !subj) return json({ error: "chaves VAPID ausentes (Vault sim_vapid_* ou secrets da função)" }, 500);
   webpush.setVapidDetails(subj, pub, priv);
 
