@@ -61,6 +61,13 @@ export function AppSidebar({ empresaId, razaoSocial, nomeFantasia, descricaoOper
           ativo: pathname.includes('/realizado'),
         },
         {
+          rotulo: 'Lançar despesas',
+          href: `${baseEmpresa}/lancar`,
+          icone: '✍️',
+          ativo: pathname.includes('/lancar'),
+          badge: 'Operador',
+        },
+        {
           rotulo: 'Cadastro da Empresa',
           href: baseEmpresa,
           icone: '⚙️',
