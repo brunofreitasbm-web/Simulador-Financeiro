@@ -84,6 +84,9 @@ export function ListaEmpresas({ empresas }: { empresas: EmpresaLinha[] }) {
                 <Link href={`/empresas/${e.id}/saude`} className="inline-flex min-h-9 flex-1 items-center justify-center gap-1 rounded-md bg-brand px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-dark">
                   🩺 Saúde Financeira
                 </Link>
+                <Link href={`/empresas/${e.id}/lancar`} className="inline-flex min-h-9 items-center justify-center gap-1 rounded-md border border-brand px-3 py-1.5 text-xs font-semibold text-brand-dark hover:bg-brand-soft">
+                  ✍️ Lançar Despesas
+                </Link>
                 <Link href={`/empresas/${e.id}/balanco`} className="inline-flex min-h-9 items-center rounded-md border border-line px-2.5 py-1.5 text-xs font-medium hover:bg-paper" title="Balanço em T">
                   ⚖️ Balanço
                 </Link>
