@@ -8,6 +8,11 @@ Rota `/lancar` (PWA): operação → mês (padrão: mês anterior) → categoria
 **Atenção:** o lançamento substitui a coluna inteira (ex.: `fixos_outros` agrupa energia, água, internet, condomínio, contador e
 outros). A tela avisa quando o sistema já trouxe valor para o grupo. Remover todos os lançamentos devolve o valor do sistema.
 
+## Gestor (Bruno e Isabela)
+No menu lateral da empresa, **Lançar despesas** (`/empresas/[id]/lancar`) abre a mesma plataforma do operador, com o mesmo componente, as mesmas rotas `/api/lancar/*` e as mesmas RPCs. Lançamentos de gestor e de operador se misturam na mesma lista do mês, e os dois podem remover itens. A UI não mostra quem lançou (`sim_lancamento.criado_por` guarda).
+
+O início (`/empresas`) mostra o painel de pendências do mês anterior por operação (categorias lançadas, total, sem operador, mês fechado); cada linha abre o lançamento daquele mês.
+
 ## Operador
 1. Criar o usuário no Supabase Auth (e-mail + senha) com `app_metadata`: `{"papel": "operador"}`.
 2. `insert into sim_operador_empresa (user_id, empresa_id) values (...)` para cada operação dele.
