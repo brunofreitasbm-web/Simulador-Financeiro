@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server'
-import { emailAutorizado } from '@/lib/auth'
+import { ehOperador, emailAutorizado } from '@/lib/auth'
 import { criarCliente } from '@/lib/supabase/server'
 
 export async function GET(req: NextRequest) {
@@ -11,8 +11,8 @@ export async function GET(req: NextRequest) {
   if (code) {
     const sb = await criarCliente()
     const { data, error } = await sb.auth.exchangeCodeForSession(code)
-    if (!error && emailAutorizado(data.user?.email)) {
-      base.pathname = destino
+    if (!error && (emailAutorizado(data.user?.email) || ehOperador(data.user))) {
+      base.pathname = ehOperador(data.user) ? '/lancar' : destino
       return NextResponse.redirect(base)
     }
     await sb.auth.signOut()

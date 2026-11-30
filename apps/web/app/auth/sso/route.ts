@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server'
-import { emailAutorizado } from '@/lib/auth'
+import { ehOperador, emailAutorizado } from '@/lib/auth'
 import { criarCliente } from '@/lib/supabase/server'
 
 /**
@@ -14,8 +14,8 @@ export async function GET(req: NextRequest) {
   if (tokenHash) {
     const sb = await criarCliente()
     const { data, error } = await sb.auth.verifyOtp({ token_hash: tokenHash, type: 'email' })
-    if (!error && emailAutorizado(data.user?.email)) {
-      base.pathname = '/empresas'
+    if (!error && (emailAutorizado(data.user?.email) || ehOperador(data.user))) {
+      base.pathname = ehOperador(data.user) ? '/lancar' : '/empresas'
       return semReferrer(NextResponse.redirect(base))
     }
     await sb.auth.signOut()
