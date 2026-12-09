@@ -34,6 +34,7 @@ export function LancarMes({ empresaId, competencia, rotuloMes, inicial }: Props)
   const [valor, setValor] = useState('')
   const [dataRef, setDataRef] = useState('')
   const [obs, setObs] = useState('')
+  const [recorrente, setRecorrente] = useState(false)
   const campoValor = useRef<HTMLInputElement>(null)
 
   const grupos = useMemo(() => {
@@ -45,11 +46,12 @@ export function LancarMes({ empresaId, competencia, rotuloMes, inicial }: Props)
   const total = mes.categorias.reduce((s, c) => s + c.total, 0)
   const nPendentes = mes.categorias.filter((c) => c.n === 0).length
   const num = parseValor(valor)
+  const dezembro = competencia.endsWith('-12')
 
   function abrir(slug: string) {
     setAviso(null); setRemovendo(null)
     if (aberta === slug) return setAberta(null)
-    setAberta(slug); setValor(''); setDataRef(''); setObs('')
+    setAberta(slug); setValor(''); setDataRef(''); setObs(''); setRecorrente(false)
     setTimeout(() => campoValor.current?.focus(), 50)
   }
 
@@ -66,10 +68,14 @@ export function LancarMes({ empresaId, competencia, rotuloMes, inicial }: Props)
     try {
       const novo = await chamar(`/api/lancar/${empresaId}`, {
         method: 'POST',
-        body: JSON.stringify({ competencia, categoria: c.slug, valor: num, dataRef: dataRef || null, obs: obs.trim() || null }),
+        body: JSON.stringify({ competencia, categoria: c.slug, valor: num, dataRef: dataRef || null, obs: obs.trim() || null, recorrente: recorrente && !dezembro }),
       })
       setMes(novo); setAberta(null)
-      setAviso({ tom: 'ok', texto: `${c.rotulo}: ${brl(num)} lançado em ${rotuloMes}.` })
+      const r = novo.recorrencia
+      const pulados = r ? r.puladosExistentes + r.puladosFechados : 0
+      setAviso({ tom: 'ok', texto: r
+        ? `${c.rotulo}: ${brl(num)} lançado em ${rotuloMes} e em mais ${r.criados} ${r.criados === 1 ? 'mês' : 'meses'} até dezembro${pulados ? ` (${pulados} ${pulados === 1 ? 'mês pulado' : 'meses pulados'}: já tinha lançamento ou estava fechado)` : ''}.`
+        : `${c.rotulo}: ${brl(num)} lançado em ${rotuloMes}.` })
     } catch (e) {
       setAviso({ tom: 'erro', texto: e instanceof Error ? e.message : 'Não foi possível salvar. Tente de novo.' })
     } finally { setSalvando(false) }
@@ -172,6 +178,15 @@ export function LancarMes({ empresaId, competencia, rotuloMes, inicial }: Props)
                                  className="min-h-12 w-full rounded-lg border border-line bg-white px-3 focus-visible:outline-none focus:border-brand focus:ring-2 focus:ring-brand/30" />
                         </div>
                       </div>
+                      {!dezembro && (
+                        <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border border-line bg-white px-3">
+                          <input type="checkbox" checked={recorrente} onChange={(e) => setRecorrente(e.target.checked)} className="h-5 w-5 accent-brand" />
+                          <span className="text-sm">
+                            <span className="font-medium">Despesa recorrente</span>
+                            <span className="block text-ink-soft">Repete este valor até dezembro (meses que já têm lançamento são pulados)</span>
+                          </span>
+                        </label>
+                      )}
                       <button
                         type="submit" disabled={num === null || salvando}
                         className="min-h-12 w-full rounded-lg bg-brand px-4 text-base font-semibold text-white hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-50"

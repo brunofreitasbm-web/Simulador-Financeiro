@@ -10,7 +10,8 @@ export interface CategoriaMes {
   sistema: { valor: number; fonte: string } | null
 }
 export interface ItemLancamento { id: string; categoria: string; valor: number; data_ref: string | null; obs: string | null; created_at: string }
-export interface MesLancamento { fechado: boolean; categorias: CategoriaMes[]; itens: ItemLancamento[] }
+export interface Recorrencia { criados: number; puladosExistentes: number; puladosFechados: number }
+export interface MesLancamento { fechado: boolean; categorias: CategoriaMes[]; itens: ItemLancamento[]; recorrencia?: Recorrencia }
 export interface EmpresaLancamento { id: string; nome: string; cnpj: string | null; descricaoOperacao: string | null; pendente: boolean; temOperador: boolean }
 
 function ok(r: { data: unknown; error: { message: string } | null }): any { // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -22,6 +23,7 @@ const num = (v: unknown) => Number(v ?? 0)
 function mapMes(j: Row): MesLancamento {
   return {
     fechado: !!j.fechado,
+    recorrencia: j.recorrencia ?? undefined,
     categorias: (j.categorias as Row[]).map((c) => ({
       slug: c.slug, rotulo: c.rotulo, grupo: c.grupo, coluna: c.coluna, total: num(c.total), n: num(c.n),
       sistema: c.sistema ? { valor: num(c.sistema.valor), fonte: String(c.sistema.fonte) } : null,
@@ -41,9 +43,9 @@ export async function lancamentosDoMes(sb: Cliente, empresaId: string, competenc
 
 export async function lancar(
   sb: Cliente, empresaId: string, competencia: string,
-  i: { categoria: string; valor: number; dataRef?: string | null; obs?: string | null },
+  i: { categoria: string; valor: number; dataRef?: string | null; obs?: string | null; recorrente?: boolean },
 ): Promise<MesLancamento> {
-  return mapMes(ok(await sb.rpc('sim_lancar', {
+  return mapMes(ok(await sb.rpc(i.recorrente ? 'sim_lancar_recorrente' : 'sim_lancar', {
     p_empresa_id: empresaId, p_competencia: `${competencia}-01`, p_categoria: i.categoria, p_valor: i.valor,
     p_data_ref: i.dataRef || null, p_obs: i.obs || null,
   })))
