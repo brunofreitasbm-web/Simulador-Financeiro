@@ -5,6 +5,8 @@ type Row = Record<string, any> // eslint-disable-line @typescript-eslint/no-expl
 
 export interface CategoriaMes {
   slug: string; rotulo: string; grupo: string; coluna: string
+  /** Valor vem de outro sistema (ex.: Pessoal ← RH): a tela só mostra, não aceita lançamento. */
+  somenteLeitura: boolean
   total: number; n: number
   /** Valor que o sistema (sync) trouxe para a mesma coluna e que o lançamento passa a substituir. */
   sistema: { valor: number; fonte: string } | null
@@ -25,7 +27,7 @@ function mapMes(j: Row): MesLancamento {
     fechado: !!j.fechado,
     recorrencia: j.recorrencia ?? undefined,
     categorias: (j.categorias as Row[]).map((c) => ({
-      slug: c.slug, rotulo: c.rotulo, grupo: c.grupo, coluna: c.coluna, total: num(c.total), n: num(c.n),
+      slug: c.slug, rotulo: c.rotulo, grupo: c.grupo, coluna: c.coluna, somenteLeitura: !!c.somente_leitura, total: num(c.total), n: num(c.n),
       sistema: c.sistema ? { valor: num(c.sistema.valor), fonte: String(c.sistema.fonte) } : null,
     })),
     itens: (j.itens as Row[]).map((i) => ({ id: i.id, categoria: i.categoria, valor: num(i.valor), data_ref: i.data_ref, obs: i.obs, created_at: i.created_at })),

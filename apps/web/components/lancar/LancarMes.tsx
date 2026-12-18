@@ -1,6 +1,6 @@
 'use client'
 import { useMemo, useRef, useState } from 'react'
-import { ROTULO_FONTE } from '@/lib/realizadoCatalogo'
+import { ROTULO_CATEGORIA, ROTULO_FONTE } from '@/lib/realizadoCatalogo'
 import { brl, type CategoriaMes, type MesLancamento } from '@/lib/lancamento'
 
 /** Aceita "1.240,50", "1240,50" e "1240.50"; ponto seguido de 3 dígitos é milhar. Devolve null se inválido ou ≤ 0. */
@@ -42,9 +42,10 @@ export function LancarMes({ empresaId, competencia, rotuloMes, inicial }: Props)
     for (const c of mes.categorias) m.set(c.grupo, [...(m.get(c.grupo) ?? []), c])
     return [...m.entries()]
   }, [mes.categorias])
-  const rotulo = (slug: string) => mes.categorias.find((c) => c.slug === slug)?.rotulo ?? slug
-  const total = mes.categorias.reduce((s, c) => s + c.total, 0)
-  const nPendentes = mes.categorias.filter((c) => c.n === 0).length
+  const rotulo = (slug: string) => mes.categorias.find((c) => c.slug === slug)?.rotulo ?? ROTULO_CATEGORIA[slug] ?? slug
+  const editaveis = mes.categorias.filter((c) => !c.somenteLeitura)
+  const total = editaveis.reduce((s, c) => s + c.total, 0)
+  const nPendentes = editaveis.filter((c) => c.n === 0).length
   const num = parseValor(valor)
   const dezembro = competencia.endsWith('-12')
 
@@ -122,6 +123,19 @@ export function LancarMes({ empresaId, competencia, rotuloMes, inicial }: Props)
           <h2 className="mb-1.5 px-1 text-sm font-semibold text-ink-soft">{grupo}</h2>
           <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-card">
             {cats.map((c) => {
+              if (c.somenteLeitura) return (
+                <li key={c.slug} className="flex min-h-14 items-center gap-3 px-4 py-2.5">
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-medium">{c.rotulo}</span>
+                    <span className="block text-sm text-ink-soft">
+                      {c.n > 0 ? `Lançado à mão neste mês (no lugar do RH${c.sistema ? `: ${brl(c.sistema.valor)}` : ''})` : 'Vem do sistema de RH'}
+                    </span>
+                  </span>
+                  {c.n > 0 ? <span className="num font-semibold">{brl(c.total)}</span>
+                    : c.sistema ? <span className="num font-semibold">{brl(c.sistema.valor)}</span>
+                    : <span className="text-sm text-ink-soft">sem dados do RH</span>}
+                </li>
+              )
               const ativa = aberta === c.slug
               return (
                 <li key={c.slug}>
