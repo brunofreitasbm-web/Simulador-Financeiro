@@ -22,7 +22,7 @@ export default async function EmpresasPage() {
   const mes = competenciaAtual(-1)
   const painel = await Promise.all(lancamento.map(async (l) => {
     const d = await lancamentosDoMes(sb, l.id, mes)
-    return { id: l.id, nome: l.nome, descricao: l.descricaoOperacao, temOperador: l.temOperador, nCategorias: d.categorias.length, nLancadas: d.categorias.filter((c) => c.n > 0).length, total: d.categorias.reduce((t, c) => t + c.total, 0), fechado: d.fechado }
+    return { id: l.id, nome: l.nome, descricao: l.descricaoOperacao, temOperador: l.temOperador, nCategorias: d.categorias.filter((c) => !c.somenteLeitura).length, nLancadas: d.categorias.filter((c) => !c.somenteLeitura && c.n > 0).length, total: d.categorias.filter((c) => !c.somenteLeitura).reduce((t, c) => t + c.total, 0), fechado: d.fechado }
   }))
   return (
     <div className="space-y-5">

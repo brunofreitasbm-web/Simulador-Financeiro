@@ -68,7 +68,7 @@ export function competenciaAtual(delta = 0): string {
 /** Rótulos das categorias de lançamento do operador (espelha a seed de sim_lancamento_categoria). */
 export const ROTULO_CATEGORIA: Record<string, string> = {
   energia: 'Energia elétrica', agua: 'Água', condominio: 'Condomínio', aluguel: 'Aluguel', internet: 'Internet', celular: 'Planos de celular',
-  folha_clt: 'Folha CLT', folha_estagiarios: 'Folha Estágio', folha_pj: 'Folha PJ', freelancer: 'Freelancer', encargos: 'Encargos',
+  rh_folha: 'Folha (CLT, Estágio e PJ)', folha_clt: 'Folha CLT', folha_estagiarios: 'Folha Estágio', folha_pj: 'Folha PJ', freelancer: 'Freelancer', encargos: 'Encargos',
   manutencao: 'Manutenção', ocup_investimento: 'Investimento (Ocupação)', ocup_adicionais: 'Custos adicionais (Ocupação)',
   adm_adicionais: 'Custos adicionais (Administrativo)', marketing: 'Marketing', adm_investimentos: 'Investimentos (Administrativo)',
   oficinas: 'Oficinas', brinquedos: 'Brinquedos', impostos: 'Imposto sobre vendas',
