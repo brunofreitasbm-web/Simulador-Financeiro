@@ -67,7 +67,11 @@ export function competenciaAtual(delta = 0): string {
 
 /** Rótulos das categorias de lançamento do operador (espelha a seed de sim_lancamento_categoria). */
 export const ROTULO_CATEGORIA: Record<string, string> = {
-  energia: 'Energia elétrica', agua: 'Água e esgoto', internet: 'Internet e telefone', folha: 'Folha de pagamento', folha_clt: 'Folha CLT', folha_estagiarios: 'Folha Estagiários', folha_pj: 'Folha PJ',
-  encargos: 'Encargos (FGTS, INSS)', pro_labore: 'Pró-labore', aluguel: 'Aluguel', condominio: 'Condomínio', manutencao: 'Manutenção',
-  marketing: 'Marketing', contador: 'Contador e serviços', impostos: 'Impostos sobre vendas', outros: 'Outros custos fixos',
+  energia: 'Energia elétrica', agua: 'Água', condominio: 'Condomínio', aluguel: 'Aluguel', internet: 'Internet', celular: 'Planos de celular',
+  folha_clt: 'Folha CLT', folha_estagiarios: 'Folha Estágio', folha_pj: 'Folha PJ', freelancer: 'Freelancer', encargos: 'Encargos',
+  manutencao: 'Manutenção', ocup_investimento: 'Investimento (Ocupação)', ocup_adicionais: 'Custos adicionais (Ocupação)',
+  adm_adicionais: 'Custos adicionais (Administrativo)', marketing: 'Marketing', adm_investimentos: 'Investimentos (Administrativo)',
+  oficinas: 'Oficinas', brinquedos: 'Brinquedos', impostos: 'Imposto sobre vendas',
+  // fora de uso: mantidas para exibir lançamentos antigos
+  folha: 'Folha de pagamento', pro_labore: 'Pró-labore', contador: 'Contador e serviços', outros: 'Outros custos fixos',
 }
